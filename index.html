@@ -1,16 +1,41 @@
 import React, { useState } from 'react';
-import { X, ShoppingBag, ArrowRight } from 'lucide-react';
+import { X, ArrowRight } from 'lucide-react';
 
 const ShoppableRoom = () => {
   const [activeId, setActiveId] = useState(null);
 
-  // --- VERİ DÜZENLEME ALANI ---
-  // top/left: Yüzde cinsinden konum (0% sol/üst, 100% sağ/alt)
-  // type: 'neon' (tabela), 'image' (resimli normal ürün) veya 'hotspot' (nokta)
-  const products = [
+  // --- ODALAR VE ARKA PLANLAR ---
+  const rooms = [
     {
       id: 1,
-      type: 'neon', // BU SADECE NEON TABELA İÇİN
+      name: 'Oturma Odası',
+      image: "https://i.ibb.co/Kxm7T8Lh/7052-J-16x9-1.jpg", 
+      className: 'md:col-span-8 h-[500px] md:h-[600px]' 
+    },
+    {
+      id: 3, 
+      name: 'Çalışma Ofisi',
+      image: "https://i.ibb.co/CsMqXybW/pexels-pixabay-265072.jpg",
+      className: 'md:col-span-4 h-[400px]' 
+    },
+    {
+      id: 2, 
+      name: 'Banyo Konsepti',
+      image: "https://www.thespruce.com/thmb/XTVmOv48XHDd4trAfzONfgRzzKI=/750x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/bathroom-decor-ideas-for-chrstimas-75ede2c46e194073a06498d6e67629f0.jpeg",
+      className: 'md:col-span-4 h-[400px]' 
+    }
+  ];
+
+  // --- ÜRÜNLER ---
+  // tagOffsetX: Artı değer sağa, eksi değer sola kaydırır (px cinsinden)
+  // tagOffsetY: Artı değer aşağı, eksi değer yukarı kaydırır (px cinsinden)
+  // tagSide: 'left' yazarsan fiyat etiketi kutunun soluna geçer.
+  const products = [
+    // --- OTURMA ODASI ÜRÜNLERİ ---
+    {
+      id: 1,
+      roomId: 1,
+      type: 'neon',
       name: 'Özel Tasarım Neon Tabela',
       price: '2.500 TL',
       link: '#', 
@@ -18,92 +43,146 @@ const ShoppableRoom = () => {
       left: 60, 
       width: 15, 
       image: 'https://i.ibb.co/JWPfvZnp/Gemini-Generated-mage-3rqrpg3rqrpg3rqr-1.png', 
-      description: 'Evinizin havasını değiştirecek el yapımı neon.'
+      description: 'Ortama modern bir hava katan neon tabela.',
+      tagOffsetX: 100, // Ayarlamak için değiştir
+      tagOffsetY: 0
     },
     {
       id: 2,
-      type: 'image', // MUM
+      roomId: 1,
+      type: 'image',
       name: 'Dekoratif Mum',
       price: '450 TL',
       link: '#',
-      top: 72, 
-      left: 42, 
-      width: 8, 
+      top: 75, 
+      left: 51, 
+      width: 5, 
       image: 'https://i.ibb.co/670mTxD8/Gemini-Generated-mage-1k9udi1k9udi1k9u-1-1.png',
-      description: 'Doğal soya ve lavanta özlü, el yapımı mum.'
+      description: 'Rahatlatıcı etkisiyle doğal mum.',
+      tagOffsetX: 68, // Örnek: Biraz sağa
+      tagOffsetY: -10 // Örnek: Biraz yukarı
     },
     {
       id: 3,
-      type: 'image', // YENİ EKLENEN ŞAMDAN
+      roomId: 1,
+      type: 'image',
       name: 'Modern Şamdan',
       price: '1.250 TL',
       link: '#',
-      top: 68, // Mumdan biraz daha yukarıda hizaladım
-      left: 27, // Mumun soluna yerleştirdim
-      width: 2, // Boyut
+      top: 68, 
+      left: 25, 
+      width: 2, 
       image: 'https://i.ibb.co/b5rm69Hx/Yeni-Proje.png',
-      description: 'Minimalist tasarım, mat dokulu şık şamdan.'
+      description: 'Şık ve zamansız tasarım.',
+      tagOffsetX: 47,
+      tagOffsetY: 5
+    },
+    // --- BANYO ÜRÜNLERİ ---
+    {
+      id: 4,
+      roomId: 2,
+      type: 'image', 
+      name: 'Özel Koleksiyon Ürünü',
+      price: '850 TL',
+      link: '#',
+      top: 53, 
+      left: 75, 
+      width: 25, 
+      image: 'https://i.ibb.co/BKTT6cnC/Yeni-Proje-1.png', 
+      description: 'Banyonuz için eşsiz bir dokunuş.',
+      tagSide: 'left', // BU ÜRÜN İÇİN ETİKET SOLDA
+      tagOffsetX: -90, // Sola kaydırarak görselin üstüne binmesini engelle
+      tagOffsetY: 0
+    },
+    // --- OFİS ÜRÜNLERİ ---
+    {
+      id: 5,
+      roomId: 3,
+      type: 'image',
+      name: 'Premium Kartvizit',
+      price: '350 TL',
+      link: '#',
+      top: 83, 
+      left: 35, 
+      width: 12, 
+      image: 'https://i.ibb.co/GfyTvHNs/Yeni-Proje-2.png',
+      description: 'Profesyonel ilk izlenim için özel tasarım.',
+      tagOffsetX: 75,
+      tagOffsetY: -5 // Biraz aşağı alalım
     }
   ];
 
-  // Arka plan oda görseli
-  const roomImage = "https://i.ibb.co/Kxm7T8Lh/7052-J-16x9-1.jpg";
-
-  // --- MANTIK ---
-  
   const toggleProduct = (id) => {
     setActiveId(activeId === id ? null : id);
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-4 font-sans">
+    <div className="w-full min-h-screen bg-gray-900 font-sans overflow-y-auto">
       
-      {/* CSS Animasyonları */}
       <style>{`
-        /* NEON EFEKTİ (Sadece Tabela İçin) */
+        /* NEON EFEKTİ */
         @keyframes flicker {
-          0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
-            opacity: 1;
-          }
-          20%, 24%, 55% {
-            opacity: 0.8;
-          }
+          0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+          20%, 24%, 55% { opacity: 0.8; }
         }
-
-        .neon-effect {
-           cursor: pointer;
-        }
-
         .neon-img {
            transition: all 0.3s ease;
            filter: drop-shadow(0 0 5px rgba(255, 0, 128, 0.5));
         }
-
         .neon-effect:hover .neon-img {
            animation: flicker 1.5s infinite alternate;
            filter: drop-shadow(0 0 20px rgba(255, 0, 128, 1));
         }
 
-        /* NORMAL ÜRÜN GÖRSELİ EFEKTİ (Mum vb. İçin) */
-        /* GÜNCELLEME: Kare oluşmaması için drop-shadow kaldırıldı */
-        
-        .product-image {
-           cursor: pointer;
-           /* Garanti olması için arka planı transparan yapıyoruz */
-           background-color: transparent !important;
-        }
-
+        /* NORMAL ÜRÜN EFEKTİ */
         .product-img {
            transition: transform 0.3s ease, filter 0.3s ease;
-           /* Resmin kendisinde border varsa gizleyelim */
-           border: none !important;
-           outline: none !important;
+        }
+        .product-image:hover .product-img {
+           filter: brightness(1.15); 
+           transform: scale(1.05); 
         }
 
-        .product-image:hover .product-img {
-           /* Drop-shadow yerine parlaklık ve büyüme kullanıyoruz */
-           filter: brightness(1.15); 
-           transform: scale(1.1); 
+        /* HOTSPOT KUTUCUĞU VE ETİKET KONTEYNERİ */
+        .hotspot-container {
+          position: absolute;
+          /* Konum JS inline style ile top/left verilecek */
+          transform: translate(-50%, -50%);
+          display: flex;
+          align-items: center;
+          gap: 8px; /* Kutu ve etiket arasındaki boşluk */
+          z-index: 30;
+          pointer-events: none; 
+        }
+
+        .hotspot-box {
+          width: 12px;
+          height: 12px;
+          background-color: white;
+          border: 1px solid rgba(0, 0, 0, 0.8);
+          box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+          animation: pulse-box 2s infinite;
+          pointer-events: auto; 
+          cursor: pointer;
+        }
+        
+        @keyframes pulse-box {
+          0% { transform: scale(1); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8); }
+          50% { transform: scale(1.2); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0); }
+          100% { transform: scale(1); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8); }
+        }
+
+        .price-tag {
+          background-color: rgba(255, 255, 255, 0.95);
+          color: black;
+          padding: 4px 8px;
+          font-size: 12px;
+          font-weight: bold;
+          white-space: nowrap;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          pointer-events: auto;
+          cursor: pointer;
+          border: 1px solid #e5e7eb;
         }
 
         /* HOTSPOT (Nokta) EFEKTİ */
@@ -112,162 +191,162 @@ const ShoppableRoom = () => {
           animation: pulse-white 2s infinite;
         }
         @keyframes pulse-white {
-          0% {
-            transform: scale(0.95);
-            box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
-          }
-          70% {
-            transform: scale(1);
-            box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
-          }
-          100% {
-            transform: scale(0.95);
-            box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
-          }
+          0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+          70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
+          100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
         }
       `}</style>
 
-      <div className="max-w-4xl w-full bg-white rounded-xl shadow-2xl overflow-hidden relative group">
+      <div className="w-full grid grid-cols-1 md:grid-cols-8 gap-0 pb-20">
         
-        {/* Ana Container - Resim Oranını Korur */}
-        <div className="relative w-full aspect-[4/3] md:aspect-[16/9] bg-gray-900">
-          
-          {/* Arka Plan Resmi */}
-          <img 
-            src={roomImage} 
-            alt="Living Room" 
-            className="w-full h-full object-cover opacity-90"
-          />
-
-          {/* Overlay Karartma */}
-          <div className="absolute inset-0 bg-black/20 pointer-events-none"></div>
-
-          {/* ÜRÜNLERİ YERLEŞTİRME */}
-          {products.map((product) => {
-            const isActive = activeId === product.id;
-            const isRightSide = product.left > 50;
+        {rooms.map((room) => (
+          <div 
+            key={room.id} 
+            className={`${room.className} bg-white overflow-hidden relative group transition-all duration-500`}
+          >
             
-            return (
-              <React.Fragment key={product.id}>
+            <div className="relative w-full h-full bg-gray-900 overflow-hidden">
+              
+              <img 
+                src={room.image} 
+                alt={room.name} 
+                className={`w-full h-full object-cover opacity-95 transition-transform duration-700 ${room.id === 2 ? 'scale-[2.0] translate-y-12' : ''} ${room.id === 3 ? 'object-bottom' : ''}`}
+              />
+
+              <div className="absolute inset-0 bg-black/10 pointer-events-none"></div>
+
+              {products.filter(p => p.roomId === room.id).map((product) => {
+                const isActive = activeId === product.id;
+                const isRightSide = product.left > 50; 
                 
-                {/* 1. NEON TABELA TİPİ */}
-                {product.type === 'neon' && (
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleProduct(product.id);
-                    }}
-                    className="absolute neon-effect z-20"
-                    style={{
-                      top: `${product.top}%`,
-                      left: `${product.left}%`,
-                      width: `${product.width}%`,
-                      transform: 'translate(-50%, -50%)'
-                    }}
-                  >
-                    <img src={product.image} alt={product.name} className="w-full h-auto neon-img" />
-                  </div>
-                )}
+                // Etiket solda mı sağda mı?
+                const isTagLeft = product.tagSide === 'left';
 
-                {/* 2. NORMAL RESİMLİ ÜRÜN TİPİ (Mum gibi) */}
-                {product.type === 'image' && (
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleProduct(product.id);
-                    }}
-                    className="absolute product-image z-20"
-                    style={{
-                      top: `${product.top}%`,
-                      left: `${product.left}%`,
-                      width: `${product.width}%`,
-                      transform: 'translate(-50%, -50%)'
-                    }}
-                  >
-                    <img 
-                      src={product.image} 
-                      alt={product.name} 
-                      className="w-full h-auto product-img" 
-                      style={{ display: 'block' }} // Alt boşluk oluşmasını engellemek için
-                    />
-                  </div>
-                )}
-
-                {/* 3. HOTSPOT (NOKTA) TİPİ */}
-                {product.type === 'hotspot' && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleProduct(product.id);
-                    }}
-                    className={`absolute w-6 h-6 md:w-8 md:h-8 rounded-full border-2 border-white flex items-center justify-center transition-transform hover:scale-110 z-20 focus:outline-none hotspot-pulse ${isActive ? 'bg-white text-black scale-110' : 'bg-black/50 text-white backdrop-blur-md'}`}
-                    style={{
-                      top: `${product.top}%`,
-                      left: `${product.left}%`,
-                      transform: 'translate(-50%, -50%)'
-                    }}
-                  >
-                    {isActive ? <X size={14} /> : <div className="w-2 h-2 bg-white rounded-full" />}
-                  </button>
-                )}
-
-                {/* ORTAK ÜRÜN KARTI (Card/Tooltip) */}
-                {isActive && (
-                  <div
-                    className={`absolute z-30 w-48 md:w-64 bg-white rounded-lg shadow-2xl p-4 animate-in fade-in zoom-in duration-200`}
-                    style={{
-                      top: `${(product.type === 'neon' || product.type === 'image') ? product.top + (product.width/2) + 2 : product.top}%`, 
-                      left: isRightSide 
-                        ? `calc(${product.left}% - 20px)` 
-                        : `calc(${product.left}% + 20px)`,
-                      transform: isRightSide 
-                        ? 'translate(-100%, -50%)' 
-                        : 'translate(0, -50%)'
-                    }}
-                  >
-                    <div 
-                      className={`absolute top-1/2 -translate-y-1/2 w-0 h-0 border-8 border-transparent ${
-                        isRightSide 
-                          ? 'right-[-16px] border-l-white' 
-                          : 'left-[-16px] border-r-white'
-                      }`}
-                    />
-
-                    <div className="flex flex-col gap-2">
-                      <h3 className="font-bold text-gray-800 text-sm md:text-base">{product.name}</h3>
-                      <p className="text-xs text-gray-500 line-clamp-2">{product.description}</p>
-                      <div className="flex items-center justify-between mt-2">
-                        <span className="font-bold text-black">{product.price}</span>
-                        <a 
-                          href={product.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1 bg-black text-white text-xs px-3 py-1.5 rounded-full hover:bg-gray-800 transition-colors"
+                return (
+                  <React.Fragment key={product.id}>
+                    
+                    {(product.type === 'neon' || product.type === 'image') && (
+                      <>
+                        {/* Ürün Görseli */}
+                        <div
+                          className={`absolute z-10 ${product.type === 'neon' ? 'neon-effect' : 'product-image'}`}
+                          style={{
+                            top: `${product.top}%`,
+                            left: `${product.left}%`,
+                            width: `${product.width}%`,
+                            transform: 'translate(-50%, -50%)',
+                            pointerEvents: 'none' 
+                          }}
                         >
-                          İncele <ArrowRight size={12} />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </React.Fragment>
-            );
-          })}
-          
-          {activeId && (
-            <div 
-              className="absolute inset-0 z-10" 
-              onClick={() => setActiveId(null)}
-            />
-          )}
+                          <img 
+                            src={product.image} 
+                            alt={product.name} 
+                            className={`w-full h-full object-contain ${product.type === 'neon' ? 'neon-img' : 'product-img'}`}
+                          />
+                        </div>
+                        
+                        {/* HOTSPOT & FİYAT ETİKETİ */}
+                        <div 
+                          className="hotspot-container"
+                          style={{
+                            // Yüzde konum + Piksel offset (Manuel ayar için)
+                            top: `calc(${product.top}% + ${product.tagOffsetY || 0}px)`,
+                            left: `calc(${product.left}% + ${product.tagOffsetX || 0}px)`,
+                            // Eğer sol ise ters çevir (Fiyat - Kutu)
+                            flexDirection: isTagLeft ? 'row-reverse' : 'row'
+                          }}
+                        >
+                          <div 
+                            className="hotspot-box"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleProduct(product.id);
+                            }}
+                          />
+                          <div 
+                            className="price-tag"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleProduct(product.id);
+                            }}
+                          >
+                            {product.price}
+                          </div>
+                        </div>
+                      </>
+                    )}
 
-        </div>
-        
-        <div className="p-4 bg-white border-t">
-          <p className="text-center text-gray-500 text-sm">
-             Ürünleri keşfetmek için ikonlara veya görsellere tıklayın.
-          </p>
-        </div>
+                    {/* HOTSPOT Tipi Ürünler */}
+                    {product.type === 'hotspot' && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleProduct(product.id);
+                        }}
+                        className={`absolute w-6 h-6 md:w-8 md:h-8 rounded-full border-2 border-white flex items-center justify-center transition-transform hover:scale-110 z-20 focus:outline-none hotspot-pulse ${isActive ? 'bg-white text-black scale-110' : 'bg-black/50 text-white backdrop-blur-md'}`}
+                        style={{
+                          top: `${product.top}%`,
+                          left: `${product.left}%`,
+                          transform: 'translate(-50%, -50%)'
+                        }}
+                      >
+                        {isActive ? <X size={14} /> : <div className="w-2 h-2 bg-white rounded-full" />}
+                      </button>
+                    )}
+
+                    {/* AÇILAN KART (Tooltip) */}
+                    {isActive && (
+                      <div
+                        className={`absolute z-30 w-48 bg-white rounded-lg shadow-2xl p-4 animate-in fade-in zoom-in duration-200`}
+                        style={{
+                          top: `${product.top}%`,
+                          left: isRightSide 
+                            ? `calc(${product.left}% - 90px)` 
+                            : `calc(${product.left}% + 90px)`,
+                          transform: isRightSide 
+                            ? 'translate(-100%, -50%)' 
+                            : 'translate(0, -50%)'
+                        }}
+                      >
+                        <div 
+                          className={`absolute top-1/2 -translate-y-1/2 w-0 h-0 border-8 border-transparent ${
+                            isRightSide 
+                              ? 'right-[-16px] border-l-white' 
+                              : 'left-[-16px] border-r-white'
+                          }`}
+                        />
+
+                        <div className="flex flex-col gap-2">
+                          <h3 className="font-bold text-gray-800 text-sm">{product.name}</h3>
+                          <p className="text-xs text-gray-500 line-clamp-2">{product.description}</p>
+                          <div className="flex items-center justify-between mt-2">
+                            <span className="font-bold text-black">{product.price}</span>
+                            <a 
+                              href={product.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-1 bg-black text-white text-xs px-3 py-1.5 rounded-full hover:bg-gray-800 transition-colors"
+                            >
+                              İncele <ArrowRight size={12} />
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+              
+              {activeId && (
+                <div 
+                  className="absolute inset-0 z-10" 
+                  onClick={() => setActiveId(null)}
+                />
+              )}
+
+            </div>
+          </div>
+        ))}
 
       </div>
     </div>
